@@ -1,6 +1,17 @@
 # TaskFlow — Project & Task Management System
 
-A simple full-stack project and task management web application built with **React**, **Express.js**, **SQLite**, and **JWT authentication**.
+TaskFlow is a full-stack project and task management web application built with **React**, **Express.js**, **SQLite**, and **JWT authentication**. It allows Admins to create projects, manage team members, and assign tasks, while Members can view their assigned projects, track deadlines, update task statuses through a defined workflow, and collaborate via comments.
+
+### Roles & Capabilities
+- **Admin:** Create, update, and delete projects; add or remove project members; create and assign tasks; view all users, projects, and dashboard analytics.
+- **Member:** View only projects they belong to; filter, search, and sort tasks; update status on tasks assigned to them; add comments on project tasks.
+
+---
+
+## Documentation
+
+- **API Documentation (sample requests & responses):** [docs/API.md](docs/API.md)
+- **Database Setup & Schema Guide:** [docs/DATABASE.md](docs/DATABASE.md)
 
 ---
 
@@ -26,11 +37,16 @@ JWT_SECRET=your_secret_key_here
 DB_PATH=./db/taskflow.db
 ```
 
+(Optional) Seed sample users, projects, tasks, and comments:
+```bash
+npm run seed
+```
+
 Start the backend server:
 ```bash
 npm run dev
 ```
-The SQLite database and tables (`backend/db/schema.sql`) are created automatically when the server starts.
+The SQLite database and tables (`backend/db/schema.sql`) are created automatically when the server starts. See [docs/DATABASE.md](docs/DATABASE.md) for full database details.
 
 ### 2. Frontend Setup
 ```bash
@@ -42,33 +58,30 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api` requests to `h
 
 ---
 
-## API Documentation
+## Demo / Seed Credentials
 
-All protected routes require `Authorization: Bearer <token>`.
+If you run `npm run seed` in `backend/`, the following accounts are created (password for all: **`password123`**):
 
-### Authentication
-- `POST /api/auth/register` — Register a user (`{ name, email, password, role }`)
-- `POST /api/auth/login` — Login (`{ email, password }`) → returns `{ token, user }`
-- `GET /api/auth/me` — Get current user profile
-- `GET /api/auth/users` — List all users (Admin only)
+- **Admin:** `admin@taskflow.local`
+- **Members:** `aarav@taskflow.local`, `priya@taskflow.local`, `rohan@taskflow.local`
 
-### Projects
-- `GET /api/projects` — List accessible projects with calculated `progress`
-- `POST /api/projects` — Create a project (Admin only)
-- `GET /api/projects/:id` — Get project details and members
-- `PUT /api/projects/:id` — Update a project (Admin only)
-- `DELETE /api/projects/:id` — Delete a project and cascade related data (Admin only)
-- `POST /api/projects/:id/members` — Add multiple members (`{ memberIds: [1, 2] }`, Admin only)
-- `DELETE /api/projects/:id/members/:userId` — Remove a member and unassign their project tasks (Admin only)
+You can inspect or customize all seeded emails and sample records in [backend/db/seed.js](backend/db/seed.js).
 
-### Tasks & Comments
-- `GET /api/tasks/stats` — Dashboard summary counts & status breakdown
-- `GET /api/tasks` — List tasks with `project_id`, `search`, `status`, `priority`, `assigned_to`, `overdue=true`, `sort=due_date_asc|due_date_desc`, `page`, `limit`
-- `GET /api/tasks/:id` — Get task details and comments
-- `POST /api/tasks` — Create a task (Admin only; assignee must be a project member)
-- `PUT /api/tasks/:id` — Update task details (Admin only)
-- `PATCH /api/tasks/:id/status` — Update task status (Admin or assigned Member; enforces valid transitions)
-- `POST /api/tasks/:id/comments` — Add a comment to a task
+---
+
+## Screenshots
+
+### Login
+![Login Screen](docs/screenshots/login.png)
+
+### Dashboard & Analytics
+![Dashboard Screen](docs/screenshots/dashboard.png)
+
+### Project Details, Members & Tasks
+![Project Details Screen](docs/screenshots/project-details.png)
+
+### Task Details & Comments
+![Task Details Screen](docs/screenshots/task-details.png)
 
 ---
 
@@ -89,6 +102,6 @@ All protected routes require `Authorization: Bearer <token>`.
 
 ## Known Limitations
 
-- Public registration allows selecting `Admin` or `Member` for easy assignment testing; in production, Admin creation should be restricted.
-- No automated test suite is included yet; endpoints and flows are verified manually.
-
+- **Open Admin Registration:** Anyone can register as an `Admin` or `Member` for easy testing; in a real app, Admin accounts should only be created by another Admin.
+- **No Concurrent Edit Check:** If two users update the same task at the exact same time, the latest save overwrites the earlier one (no version check yet).
+- **Manual Testing Only:** All features and API routes were tested manually; automated unit/integration tests are not added yet.
