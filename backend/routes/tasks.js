@@ -51,8 +51,8 @@ router.get('/stats', (req, res) => {
     req.user.role === 'Admin'
       ? db.prepare('SELECT COUNT(*) AS count FROM projects').get().count
       : db
-          .prepare('SELECT COUNT(*) AS count FROM project_members WHERE user_id = ?')
-          .get(req.user.id).count;
+        .prepare('SELECT COUNT(*) AS count FROM project_members WHERE user_id = ?')
+        .get(req.user.id).count;
 
   const taskStats = db
     .prepare(
